@@ -1,38 +1,48 @@
-using System;
 using UnityEngine;
 
-public class Player : MonoBehaviour
+public class Player : Entity
 {
-    private Rigidbody2D rb;
-    [SerializeField] private float moveSpeed = 5.0f;
-    [SerializeField] private float jumpHeight = 5.0f;
+    private bool canJump = true;
     private float XInput;
 
-    private void Awake()
-    {
-        rb = GetComponent<Rigidbody2D>();
-    }
+    [Header("Movement details")]
+    [SerializeField] protected float moveSpeed = 8.0f;
+    [SerializeField] private float jumpHeight = 12.0f;
 
-    private void Update()
+
+
+    protected override void Update()
     {
+        base.Update();
         HandleInput();
-        HandleMovement();
     }
 
-    private void HandleMovement()
+    public override void SetMovementEnabled(bool enabled)
     {
-        rb.linearVelocity = new Vector2(XInput * moveSpeed, rb.linearVelocity.y);
-        if (Input.GetKeyDown(KeyCode.Space))
-            Jump();
+        base.SetMovementEnabled(enabled);
+        canJump = enabled;
+    }
+
+    protected override void HandleMovement()
+    {
+        if (canMove)
+            rigitbody.linearVelocity = new Vector2(XInput * moveSpeed, rigitbody.linearVelocityY);
+        else
+            rigitbody.linearVelocity = new Vector2(0, rigitbody.linearVelocityY);
     }
 
     private void HandleInput()
     {
         XInput = Input.GetAxisRaw("Horizontal");
+        if (Input.GetKeyDown(KeyCode.Space))
+            TryToJump();
+        if (Input.GetKeyDown(KeyCode.Mouse0))
+            HandleAttack();
     }
 
-    private void Jump()
+    private void TryToJump()
     {
-        rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpHeight);
+        if (isOnGround && canJump)
+            rigitbody.linearVelocity = new Vector2(rigitbody.linearVelocityX, jumpHeight);
     }
 }
